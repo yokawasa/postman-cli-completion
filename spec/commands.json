@@ -1,6 +1,6 @@
 {
-  "postmanCliVersion": "1.94.0",
-  "introspectedAt": "2026-11-25T07:58:14Z",
+  "postmanCliVersion": "1.95.0",
+  "introspectedAt": "2026-11-29T06:48:31Z",
   "global": {
     "flags": [
       {
@@ -2524,16 +2524,28 @@
                   "description": "DB schema (postgresql/sqlserver; defaults to dbo for sqlserver)"
                 },
                 {
+                  "long": "--ssl-mode",
+                  "valueType": "string",
+                  "valueName": "disable|prefer|require|verify-ca|verify-full",
+                  "description": "PostgreSQL sslmode (default: prefer)"
+                },
+                {
+                  "long": "--tls",
+                  "valueType": "string",
+                  "valueName": "false|preferred|true|skip-verify",
+                  "description": "MySQL TLS mode (default: the driver's)"
+                },
+                {
                   "long": "--encrypt",
                   "valueType": "string",
-                  "valueName": "true|false",
-                  "description": "SQL Server TLS encryption (default: true)"
+                  "valueName": "strict|true|false|disable",
+                  "description": "SQL Server encryption (default: the driver's)"
                 },
                 {
                   "long": "--trust-server-certificate",
                   "valueType": "string",
                   "valueName": "true|false",
-                  "description": "SQL Server: skip certificate verification (default: false; insecure)"
+                  "description": "SQL Server: skip certificate verification (true is insecure)"
                 },
                 {
                   "long": "--tls-certificate",
@@ -2544,7 +2556,7 @@
                     "*.crt",
                     "*.key"
                   ],
-                  "description": "SQL Server CA/server certificate file path"
+                  "description": "SQL Server certificate file. Not supported yet, so it is ignored with a warning"
                 },
                 {
                   "long": "--host-name-in-certificate",
@@ -2556,7 +2568,7 @@
                   "long": "--tls-min-version",
                   "valueType": "string",
                   "valueName": "1.2|1.3",
-                  "description": "SQL Server minimum TLS version (default: 1.2)"
+                  "description": "SQL Server minimum TLS version"
                 },
                 {
                   "long": "--api-key",
@@ -2842,10 +2854,22 @@
                   "description": "Update DB schema (postgresql/sqlserver)"
                 },
                 {
+                  "long": "--ssl-mode",
+                  "valueType": "string",
+                  "valueName": "disable|prefer|require|verify-ca|verify-full",
+                  "description": "Update PostgreSQL sslmode"
+                },
+                {
+                  "long": "--tls",
+                  "valueType": "string",
+                  "valueName": "false|preferred|true|skip-verify",
+                  "description": "Update MySQL TLS mode"
+                },
+                {
                   "long": "--encrypt",
                   "valueType": "string",
-                  "valueName": "true|false",
-                  "description": "Update SQL Server TLS encryption"
+                  "valueName": "strict|true|false|disable",
+                  "description": "Update SQL Server encryption"
                 },
                 {
                   "long": "--trust-server-certificate",
@@ -2862,7 +2886,7 @@
                     "*.crt",
                     "*.key"
                   ],
-                  "description": "Update SQL Server CA/server certificate file path"
+                  "description": "SQL Server certificate file. Not supported yet, so it is ignored with a warning"
                 },
                 {
                   "long": "--host-name-in-certificate",
@@ -7953,13 +7977,13 @@
               "long": "--team-id",
               "valueType": "string",
               "valueName": "id",
-              "description": "The team inside your organisation the workspace belongs to. Required for a team workspace when your organisation has teams inside it. Find it with `postman team list`."
+              "description": "Team inside your organisation to create the workspace in. If your organisation has teams inside it, required unless the workspace is personal or you can create in only one team; if it has none, leave it out. Find ids with `postman team list --can-create-workspace`."
             },
             {
               "long": "--team-role",
               "valueType": "string",
               "valueName": "level",
-              "description": "What a team or public workspace grants: view or edit. Applies to the team named by --team-id, or to your whole organisation when none is named. Defaults to your team's configured default."
+              "description": "What a team or public workspace grants: view or edit. Applies to the team named by --team-id, or to your whole organisation when none is named. Defaults to edit, so teammates can push to the bound repository."
             },
             {
               "long": "--path",
@@ -9802,7 +9826,7 @@
         {
           "name": "inspect",
           "aliases": [],
-          "description": "Show what an MCP server reports at initialize: capabilities and counts of tools, resources, resource templates and prompts (initialize, then every */list)",
+          "description": "Show what an MCP server reports at initialize: capabilities and counts of tools, resources, resource templates, prompts and event types (initialize, then every */list)",
           "positionals": [],
           "flags": [
             {
@@ -10762,6 +10786,350 @@
                 {
                   "long": "--json",
                   "description": "Print the GetPromptResult as JSON"
+                },
+                {
+                  "long": "--debug",
+                  "description": "Print each @postman/runtime event, and the MCP client's debug messages, to stderr"
+                },
+                {
+                  "long": "--request",
+                  "valueType": "file",
+                  "valueName": "path|id",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Reuse a saved local-mode MCP request ($kind: mcp-request): a .request.yaml path, or the id of an MCP request in postman/collections/"
+                },
+                {
+                  "long": "--url",
+                  "valueType": "string",
+                  "valueName": "url",
+                  "description": "Connect to a remote MCP server over HTTP (streamable HTTP, falling back to legacy SSE)"
+                },
+                {
+                  "long": "--header",
+                  "short": "-H",
+                  "valueType": "file",
+                  "valueName": "key:value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Add an HTTP header in key:value format. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--transport",
+                  "valueType": "string",
+                  "valueName": "transport",
+                  "description": "Check the transport the target uses (choices: \"http\", \"stdio\")"
+                },
+                {
+                  "long": "--command",
+                  "valueType": "string",
+                  "valueName": "command",
+                  "description": "Start a local MCP server and talk to it over stdio. Needs --allow-stdio. Or pass the command and its arguments after --"
+                },
+                {
+                  "long": "--command-env",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for the --command server. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--allow-stdio",
+                  "description": "Allow starting a local process for a stdio server"
+                },
+                {
+                  "long": "--insecure",
+                  "short": "-k",
+                  "description": "Disable TLS certificate verification for HTTP servers"
+                },
+                {
+                  "long": "--timeout-request",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Time limit for each MCP operation in ms (default: 60000, 0 for none)"
+                },
+                {
+                  "long": "--protocol-version",
+                  "valueType": "string",
+                  "valueName": "version",
+                  "description": "Protocol version negotiation (default: auto) (choices: \"auto\", \"legacy\", \"2026-07-28\")"
+                },
+                {
+                  "long": "--environment",
+                  "short": "-e",
+                  "valueType": "file",
+                  "valueName": "path",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Resolve {{variables}} from a local environment file"
+                },
+                {
+                  "long": "--env-var",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for {{variable}} resolution. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--login",
+                  "description": "When an HTTP server needs an OAuth sign-in, sign in without asking (opens a browser)"
+                },
+                {
+                  "long": "--no-login",
+                  "description": "Never ask to sign in; exit 3 when an HTTP server needs one"
+                },
+                {
+                  "long": "--help",
+                  "short": "-h",
+                  "description": "display help for command"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "events",
+          "aliases": [],
+          "description": "List and subscribe to the events an MCP server offers (MCP Events extension, 2026-07-28)",
+          "positionals": [],
+          "flags": [
+            {
+              "long": "--help",
+              "short": "-h",
+              "description": "display help for command"
+            }
+          ],
+          "subcommands": [
+            {
+              "name": "list",
+              "aliases": [],
+              "description": "List the event types an MCP server offers (events/list)",
+              "positionals": [],
+              "flags": [
+                {
+                  "long": "--json",
+                  "description": "Print { events } as JSON"
+                },
+                {
+                  "long": "--debug",
+                  "description": "Print each @postman/runtime event, and the MCP client's debug messages, to stderr"
+                },
+                {
+                  "long": "--request",
+                  "valueType": "file",
+                  "valueName": "path|id",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Reuse a saved local-mode MCP request ($kind: mcp-request): a .request.yaml path, or the id of an MCP request in postman/collections/"
+                },
+                {
+                  "long": "--url",
+                  "valueType": "string",
+                  "valueName": "url",
+                  "description": "Connect to a remote MCP server over HTTP (streamable HTTP, falling back to legacy SSE)"
+                },
+                {
+                  "long": "--header",
+                  "short": "-H",
+                  "valueType": "file",
+                  "valueName": "key:value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Add an HTTP header in key:value format. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--transport",
+                  "valueType": "string",
+                  "valueName": "transport",
+                  "description": "Check the transport the target uses (choices: \"http\", \"stdio\")"
+                },
+                {
+                  "long": "--command",
+                  "valueType": "string",
+                  "valueName": "command",
+                  "description": "Start a local MCP server and talk to it over stdio. Needs --allow-stdio. Or pass the command and its arguments after --"
+                },
+                {
+                  "long": "--command-env",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for the --command server. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--allow-stdio",
+                  "description": "Allow starting a local process for a stdio server"
+                },
+                {
+                  "long": "--insecure",
+                  "short": "-k",
+                  "description": "Disable TLS certificate verification for HTTP servers"
+                },
+                {
+                  "long": "--timeout-request",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Time limit for each MCP operation in ms (default: 60000, 0 for none)"
+                },
+                {
+                  "long": "--protocol-version",
+                  "valueType": "string",
+                  "valueName": "version",
+                  "description": "Protocol version negotiation (default: auto) (choices: \"auto\", \"legacy\", \"2026-07-28\")"
+                },
+                {
+                  "long": "--environment",
+                  "short": "-e",
+                  "valueType": "file",
+                  "valueName": "path",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Resolve {{variables}} from a local environment file"
+                },
+                {
+                  "long": "--env-var",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for {{variable}} resolution. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--login",
+                  "description": "When an HTTP server needs an OAuth sign-in, sign in without asking (opens a browser)"
+                },
+                {
+                  "long": "--no-login",
+                  "description": "Never ask to sign in; exit 3 when an HTTP server needs one"
+                },
+                {
+                  "long": "--help",
+                  "short": "-h",
+                  "description": "display help for command"
+                }
+              ]
+            },
+            {
+              "name": "subscribe",
+              "aliases": [],
+              "description": "Subscribe to one event type and print its events as they arrive (events/poll, events/stream or events/subscribe)",
+              "positionals": [
+                {
+                  "name": "event",
+                  "valueType": "string"
+                }
+              ],
+              "flags": [
+                {
+                  "long": "--args",
+                  "valueType": "string",
+                  "valueName": "json|@file|-",
+                  "description": "Subscription arguments as a JSON object, @path to a JSON file, or - for stdin"
+                },
+                {
+                  "long": "--arg",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "One subscription argument, typed by the event type's inputSchema. Repeatable; a repeated key keeps the last value. Not with --args (default: [])"
+                },
+                {
+                  "long": "--delivery",
+                  "valueType": "string",
+                  "valueName": "mode",
+                  "description": "Delivery mode; must be one the event type offers. Webhook delivery goes through Postman's webhook receiver unless --webhook-url is given (default: webhook with --webhook-url, else push, else poll, else webhook) (choices: \"poll\", \"push\", \"webhook\")"
+                },
+                {
+                  "long": "--cursor",
+                  "valueType": "string",
+                  "valueName": "cursor",
+                  "description": "Resume after this cursor, e.g. the cursor a previous summary printed (default: from now)"
+                },
+                {
+                  "long": "--max-age",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Skip replaying events older than this many ms"
+                },
+                {
+                  "long": "--max-events",
+                  "valueType": "number",
+                  "valueName": "n",
+                  "description": "Poll delivery: the most events each poll returns; picks poll when --delivery is not given"
+                },
+                {
+                  "long": "--limit",
+                  "valueType": "number",
+                  "valueName": "n",
+                  "description": "Stop after this many events"
+                },
+                {
+                  "long": "--timeout",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Stop listening after this many ms; with --limit, fewer events exits 1"
+                },
+                {
+                  "long": "--webhook-url",
+                  "valueType": "string",
+                  "valueName": "url",
+                  "description": "Receive webhooks through your own public URL, such as a tunnel, that forwards to the local webhook receiver, instead of through Postman's. The server delivers to a path under it"
+                },
+                {
+                  "long": "--webhook-port",
+                  "valueType": "string",
+                  "valueName": "port",
+                  "description": "With --webhook-url: the local port the webhook receiver listens on, so your tunnel can target it (default: a free port)"
+                },
+                {
+                  "long": "--webhook-ttl",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Webhook delivery: suggested subscription lifetime in ms; the runtime refreshes it before it expires"
+                },
+                {
+                  "long": "--api-key",
+                  "valueType": "file",
+                  "valueName": "key",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Webhook delivery through Postman's receiver: Postman API key (default: your postman login session)"
+                },
+                {
+                  "long": "--json",
+                  "description": "Print one JSON object per line as events arrive, ending with a summary"
                 },
                 {
                   "long": "--debug",
@@ -12352,6 +12720,10 @@
                 "*.key"
               ],
               "description": "Postman API key"
+            },
+            {
+              "long": "--hidden",
+              "description": "List only the hidden webhooks Postman features create for their own use, such as the MCP Events receivers, which are otherwise left out"
             },
             {
               "long": "--help",
