@@ -1,6 +1,6 @@
 {
-  "postmanCliVersion": "1.96.0",
-  "introspectedAt": "2026-12-01T15:26:56Z",
+  "postmanCliVersion": "1.97.1",
+  "introspectedAt": "2026-12-04T00:41:43Z",
   "global": {
     "flags": [
       {
@@ -4804,7 +4804,7 @@
         {
           "name": "run",
           "aliases": [],
-          "description": "Start a mock using its path if it lives in your repository, or its id or <slug>.mock.<teamDomain> if it lives in Postman cloud (fetched and run locally).",
+          "description": "Start a mock using its path if it lives in your repository, or its id or name (<team>/<slug>) if it lives in Postman cloud (fetched and run locally).",
           "positionals": [
             {
               "name": "mockIdOrPath",
@@ -12041,7 +12041,7 @@
         {
           "name": "run",
           "aliases": [],
-          "description": "Serve a simulation's mocks on one local port, routing each by its routeKey. Pass a .sim.yaml path (local), a Postman simulation id, or <slug>.mock.<teamDomain> (fetched and run locally).",
+          "description": "Serve a simulation's mocks on one local port, routing each by its routeKey. Pass a .sim.yaml path (local), a Postman simulation id, or a deployed simulation's name (<team>/<slug>; fetched and run locally).",
           "positionals": [
             {
               "name": "simIdOrPath",
