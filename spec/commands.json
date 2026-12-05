@@ -1,6 +1,6 @@
 {
-  "postmanCliVersion": "1.97.1",
-  "introspectedAt": "2026-12-04T00:41:43Z",
+  "postmanCliVersion": "1.97.2",
+  "introspectedAt": "2026-12-05T07:04:11Z",
   "global": {
     "flags": [
       {
@@ -4389,14 +4389,19 @@
               "description": "Stream JSON events and workflow logs followed by a summary"
             },
             {
-              "long": "--visualize",
-              "description": "Write an HTML visualization of the execution"
+              "long": "--report",
+              "valueType": "string",
+              "valueName": "formats",
+              "description": "Write reports: json (results record), html (workflow page)"
             },
             {
               "long": "--out",
-              "valueType": "string",
-              "valueName": "output.html",
-              "description": "New visualization file path (requires --visualize)"
+              "valueType": "file",
+              "valueName": "file",
+              "patterns": [
+                "*.json"
+              ],
+              "description": "New report file path (requires exactly one --report format)"
             },
             {
               "long": "--help",
