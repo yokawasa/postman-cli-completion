@@ -1,6 +1,6 @@
 {
-  "postmanCliVersion": "1.97.2",
-  "introspectedAt": "2026-12-05T07:04:11Z",
+  "postmanCliVersion": "1.99.0",
+  "introspectedAt": "2026-12-14T13:29:56Z",
   "global": {
     "flags": [
       {
@@ -4300,7 +4300,7 @@
         {
           "name": "check",
           "aliases": [],
-          "description": "Validate a workflow definition without running its steps (requires Postman login)",
+          "description": "Check workflow imports, types, lint rules, and definition (requires Postman login)",
           "positionals": [
             {
               "name": "workflow.ts",
@@ -4327,7 +4327,61 @@
               "long": "--timeout",
               "valueType": "number",
               "valueName": "ms",
-              "description": "Maximum time to load and validate the workflow (default: \"30000\")"
+              "description": "Maximum check time in milliseconds (1-300000) (default: \"30000\")"
+            },
+            {
+              "long": "--help",
+              "short": "-h",
+              "description": "display help for command"
+            }
+          ]
+        },
+        {
+          "name": "visualize",
+          "aliases": [],
+          "description": "Draw a workflow as an HTML page without running its steps (requires Postman login)",
+          "positionals": [
+            {
+              "name": "workflow.ts",
+              "valueType": "string"
+            }
+          ],
+          "flags": [
+            {
+              "long": "--format",
+              "valueType": "string",
+              "valueName": "format",
+              "description": "Page format: html (the default and only format)"
+            },
+            {
+              "long": "--out",
+              "valueType": "file",
+              "valueName": "file",
+              "patterns": [
+                "*.json"
+              ],
+              "description": "New page file path (the parent directory must exist)"
+            },
+            {
+              "long": "--json",
+              "description": "Output JSON (default when stdout is piped)"
+            },
+            {
+              "long": "--api-key",
+              "valueType": "file",
+              "valueName": "key",
+              "patterns": [
+                "*.pem",
+                "*.crt",
+                "*.key"
+              ],
+              "description": "Postman API key (otherwise use postman login or POSTMAN_API_KEY)"
+            },
+            {
+              "long": "--timeout",
+              "valueType": "number",
+              "valueName": "ms",
+              "description": "Maximum time to load and draw the workflow (default: \"30000\")"
             },
             {
               "long": "--help",
@@ -6104,7 +6158,7 @@
           "valueType": "string"
         },
         {
-          "name": "URL|request-file",
+          "name": "URL|request-file|request-id",
           "valueType": "file"
         }
       ],
@@ -8223,7 +8277,7 @@
             },
             {
               "long": "--summary",
-              "description": "Skip content comparison. Faster, but updates are listed without checking whether they changed."
+              "description": "Faster: changes are listed without details."
             },
             {
               "long": "--json",
@@ -8980,12 +9034,8 @@
       ],
       "flags": [
         {
-          "long": "--json",
-          "description": "Emit machine-readable output for agents"
-        },
-        {
           "long": "--dry-run",
-          "description": "Report what would happen without writing anything"
+          "description": "Show what init would create or change, without writing anything"
         },
         {
           "long": "--spec",
@@ -8996,18 +9046,26 @@
             "*.yml",
             "*.json"
           ],
-          "description": "Which spec is authoritative, when more than one could be"
+          "description": "Spec to bind to this repository. By default init binds the one it finds"
         },
         {
           "long": "--visibility",
           "valueType": "string",
           "valueName": "status",
-          "description": "Create and bind a workspace non-interactively (personal, team)"
+          "description": "Also create and bind a workspace: personal (only you) or team (your whole team). Requires login. For signed-in callers without it, init asks at a terminal, --yes picks personal, and with --json or no terminal no workspace is created. Signed out, init starts a temporary session and binds its workspace instead, asking first at a terminal"
         },
         {
           "long": "--yes",
           "short": "-y",
-          "description": "Accept the default for every question instead of asking or stopping"
+          "description": "Accept the default for every question instead of asking"
+        },
+        {
+          "long": "--no-agent-note",
+          "description": "Leave AGENTS.md and CLAUDE.md untouched. By default init adds its note to AGENTS.md (creating the file if missing) and to CLAUDE.md if one exists"
+        },
+        {
+          "long": "--json",
+          "description": "Print one JSON result instead of text"
         },
         {
           "long": "--report-events",
@@ -9230,12 +9288,30 @@
               "description": "display help for command"
             }
           ]
+        },
+        {
+          "name": "monitors",
+          "aliases": [],
+          "description": "Search for monitors by name or keyword.",
+          "positionals": [
+            {
+              "name": "query",
+              "valueType": "string"
+            }
+          ],
+          "flags": [
+            {
+              "long": "--help",
+              "short": "-h",
+              "description": "display help for command"
+            }
+          ]
         }
       ]
     },
     {
       "name": "skills",
-      "description": "Check and update the agent skills in this repository",
+      "description": "List, read, install and remove the Postman skills for coding agents",
       "flags": [
         {
           "long": "--help",
@@ -9245,23 +9321,14 @@
       ],
       "subcommands": [
         {
-          "name": "status",
+          "name": "list",
           "aliases": [],
-          "description": "Report whether this repository's skills are up to date.",
-          "positionals": [
-            {
-              "name": "path",
-              "valueType": "file"
-            }
-          ],
+          "description": "List the Postman skills bundled with this CLI.",
+          "positionals": [],
           "flags": [
             {
               "long": "--json",
-              "description": "Emit machine-readable output for agents"
-            },
-            {
-              "long": "--strict",
-              "description": "Exit non-zero when the skills are not current"
+              "description": "Print machine-readable output."
             },
             {
               "long": "--help",
@@ -9271,27 +9338,83 @@
           ]
         },
         {
-          "name": "update",
+          "name": "show",
           "aliases": [],
-          "description": "Fetch the latest skills into this repository.",
+          "description": "Print a bundled skill and its reference files.",
           "positionals": [
             {
-              "name": "path",
-              "valueType": "file"
+              "name": "name",
+              "valueType": "string"
             }
           ],
           "flags": [
             {
               "long": "--json",
-              "description": "Emit machine-readable output for agents"
+              "description": "Print machine-readable output."
+            },
+            {
+              "long": "--help",
+              "short": "-h",
+              "description": "display help for command"
+            }
+          ]
+        },
+        {
+          "name": "install",
+          "aliases": [],
+          "description": "Install the bundled Postman skills into coding agents' global skills directories.",
+          "positionals": [],
+          "flags": [
+            {
+              "long": "--agent",
+              "valueType": "string",
+              "valueName": "id",
+              "description": "Act on this agent only; repeatable: claude-code, codex, cursor, copilot, gemini-cli, antigravity, opencode, factory, kimi, pi. Defaults to every installed agent."
             },
             {
               "long": "--dry-run",
-              "description": "Report what would change without writing anything"
+              "description": "Show which skills would be created or replaced, without writing anything."
             },
             {
-              "long": "--force",
-              "description": "Overwrite skill files that were edited locally"
+              "long": "--no-agent-note",
+              "description": "Do not write the Postman note into AGENTS.md and CLAUDE.md."
+            },
+            {
+              "long": "--timeout",
+              "valueType": "number",
+              "valueName": "ms",
+              "description": "Budget for checking whether a newer CLI is published, in milliseconds. (default: \"5000\")"
+            },
+            {
+              "long": "--json",
+              "description": "Print machine-readable output."
+            },
+            {
+              "long": "--help",
+              "short": "-h",
+              "description": "display help for command"
+            }
+          ]
+        },
+        {
+          "name": "remove",
+          "aliases": [],
+          "description": "Remove the Postman skills from coding agents' global skills directories.",
+          "positionals": [],
+          "flags": [
+            {
+              "long": "--agent",
+              "valueType": "string",
+              "valueName": "id",
+              "description": "Act on this agent only; repeatable: claude-code, codex, cursor, copilot, gemini-cli, antigravity, opencode, factory, kimi, pi. Defaults to every installed agent."
+            },
+            {
+              "long": "--dry-run",
+              "description": "Report what would be removed without deleting anything."
+            },
+            {
+              "long": "--json",
+              "description": "Print machine-readable output."
             },
             {
               "long": "--help",
@@ -9375,6 +9498,10 @@
         {
           "long": "--json",
           "description": "Print the sign-up details as machine-readable JSON."
+        },
+        {
+          "long": "--open",
+          "description": "Open the sign-up page in a browser even when output is piped or --json is passed, as in an agent's shell. Where no browser here can reach the CLI (remote shell, container, CI), the URL is printed instead. Also set by POSTMAN_CLI_SIGNUP_OPEN=1."
         },
         {
           "long": "--help",
@@ -9502,6 +9629,17 @@
               "valueType": "string",
               "valueName": "version",
               "description": "Version identity of the application under test (e.g. a build ID, release tag, or version string). Also read from the APP_DEPLOYED_VERSION environment variable."
+            },
+            {
+              "long": "--metadata",
+              "valueType": "file",
+              "valueName": "key=value",
+              "patterns": [
+                "*.pem",
+                "*.crt",
+                "*.key"
+              ],
+              "description": "Run-level metadata attached to the run (repeatable), e.g. --metadata platform=web. Keys: letters, digits, \"_\" and \"-\" (max 64); values: 1-128 characters; max 20 pairs. Also read from the APP_METADATA environment variable (comma-separated key=value pairs); the flag wins for the same key. (default: [])"
             },
             {
               "long": "--network-log",
@@ -9831,7 +9969,7 @@
         {
           "name": "inspect",
           "aliases": [],
-          "description": "Show what an MCP server reports at initialize: capabilities and counts of tools, resources, resource templates, prompts and event types (initialize, then every */list)",
+          "description": "Show what an MCP server reports at initialize: capabilities and counts of tools, resources, resource templates, prompts, event types and skills (initialize, then every */list)",
           "positionals": [],
           "flags": [
             {
@@ -10791,6 +10929,654 @@
                 {
                   "long": "--json",
                   "description": "Print the GetPromptResult as JSON"
+                },
+                {
+                  "long": "--debug",
+                  "description": "Print each @postman/runtime event, and the MCP client's debug messages, to stderr"
+                },
+                {
+                  "long": "--request",
+                  "valueType": "file",
+                  "valueName": "path|id",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Reuse a saved local-mode MCP request ($kind: mcp-request): a .request.yaml path, or the id of an MCP request in postman/collections/"
+                },
+                {
+                  "long": "--url",
+                  "valueType": "string",
+                  "valueName": "url",
+                  "description": "Connect to a remote MCP server over HTTP (streamable HTTP, falling back to legacy SSE)"
+                },
+                {
+                  "long": "--header",
+                  "short": "-H",
+                  "valueType": "file",
+                  "valueName": "key:value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Add an HTTP header in key:value format. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--transport",
+                  "valueType": "string",
+                  "valueName": "transport",
+                  "description": "Check the transport the target uses (choices: \"http\", \"stdio\")"
+                },
+                {
+                  "long": "--command",
+                  "valueType": "string",
+                  "valueName": "command",
+                  "description": "Start a local MCP server and talk to it over stdio. Needs --allow-stdio. Or pass the command and its arguments after --"
+                },
+                {
+                  "long": "--command-env",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for the --command server. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--allow-stdio",
+                  "description": "Allow starting a local process for a stdio server"
+                },
+                {
+                  "long": "--insecure",
+                  "short": "-k",
+                  "description": "Disable TLS certificate verification for HTTP servers"
+                },
+                {
+                  "long": "--timeout-request",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Time limit for each MCP operation in ms (default: 60000, 0 for none)"
+                },
+                {
+                  "long": "--protocol-version",
+                  "valueType": "string",
+                  "valueName": "version",
+                  "description": "Protocol version negotiation (default: auto) (choices: \"auto\", \"legacy\", \"2026-07-28\")"
+                },
+                {
+                  "long": "--environment",
+                  "short": "-e",
+                  "valueType": "file",
+                  "valueName": "path",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Resolve {{variables}} from a local environment file"
+                },
+                {
+                  "long": "--env-var",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for {{variable}} resolution. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--login",
+                  "description": "When an HTTP server needs an OAuth sign-in, sign in without asking (opens a browser)"
+                },
+                {
+                  "long": "--no-login",
+                  "description": "Never ask to sign in; exit 3 when an HTTP server needs one"
+                },
+                {
+                  "long": "--help",
+                  "short": "-h",
+                  "description": "display help for command"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "skills",
+          "aliases": [],
+          "description": "List, inspect, read and verify the skills an MCP server publishes (io.modelcontextprotocol/skills)",
+          "positionals": [],
+          "flags": [
+            {
+              "long": "--help",
+              "short": "-h",
+              "description": "display help for command"
+            }
+          ],
+          "subcommands": [
+            {
+              "name": "list",
+              "aliases": [],
+              "description": "List the skills an MCP server publishes (skills/list, every page). Reads no skill files",
+              "positionals": [],
+              "flags": [
+                {
+                  "long": "--json",
+                  "description": "Print { skills, problems } as JSON"
+                },
+                {
+                  "long": "--debug",
+                  "description": "Print each @postman/runtime event, and the MCP client's debug messages, to stderr"
+                },
+                {
+                  "long": "--request",
+                  "valueType": "file",
+                  "valueName": "path|id",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Reuse a saved local-mode MCP request ($kind: mcp-request): a .request.yaml path, or the id of an MCP request in postman/collections/"
+                },
+                {
+                  "long": "--url",
+                  "valueType": "string",
+                  "valueName": "url",
+                  "description": "Connect to a remote MCP server over HTTP (streamable HTTP, falling back to legacy SSE)"
+                },
+                {
+                  "long": "--header",
+                  "short": "-H",
+                  "valueType": "file",
+                  "valueName": "key:value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Add an HTTP header in key:value format. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--transport",
+                  "valueType": "string",
+                  "valueName": "transport",
+                  "description": "Check the transport the target uses (choices: \"http\", \"stdio\")"
+                },
+                {
+                  "long": "--command",
+                  "valueType": "string",
+                  "valueName": "command",
+                  "description": "Start a local MCP server and talk to it over stdio. Needs --allow-stdio. Or pass the command and its arguments after --"
+                },
+                {
+                  "long": "--command-env",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for the --command server. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--allow-stdio",
+                  "description": "Allow starting a local process for a stdio server"
+                },
+                {
+                  "long": "--insecure",
+                  "short": "-k",
+                  "description": "Disable TLS certificate verification for HTTP servers"
+                },
+                {
+                  "long": "--timeout-request",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Time limit for each MCP operation in ms (default: 60000, 0 for none)"
+                },
+                {
+                  "long": "--protocol-version",
+                  "valueType": "string",
+                  "valueName": "version",
+                  "description": "Protocol version negotiation (default: auto) (choices: \"auto\", \"legacy\", \"2026-07-28\")"
+                },
+                {
+                  "long": "--environment",
+                  "short": "-e",
+                  "valueType": "file",
+                  "valueName": "path",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Resolve {{variables}} from a local environment file"
+                },
+                {
+                  "long": "--env-var",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for {{variable}} resolution. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--login",
+                  "description": "When an HTTP server needs an OAuth sign-in, sign in without asking (opens a browser)"
+                },
+                {
+                  "long": "--no-login",
+                  "description": "Never ask to sign in; exit 3 when an HTTP server needs one"
+                },
+                {
+                  "long": "--help",
+                  "short": "-h",
+                  "description": "display help for command"
+                }
+              ]
+            },
+            {
+              "name": "get",
+              "aliases": [],
+              "description": "Show one skill's entry: frontmatter and file manifest (skills/get). Reads no skill files",
+              "positionals": [
+                {
+                  "name": "skill",
+                  "valueType": "string"
+                }
+              ],
+              "flags": [
+                {
+                  "long": "--json",
+                  "description": "Print the GetSkillResult as JSON, with the entry's problems"
+                },
+                {
+                  "long": "--debug",
+                  "description": "Print each @postman/runtime event, and the MCP client's debug messages, to stderr"
+                },
+                {
+                  "long": "--request",
+                  "valueType": "file",
+                  "valueName": "path|id",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Reuse a saved local-mode MCP request ($kind: mcp-request): a .request.yaml path, or the id of an MCP request in postman/collections/"
+                },
+                {
+                  "long": "--url",
+                  "valueType": "string",
+                  "valueName": "url",
+                  "description": "Connect to a remote MCP server over HTTP (streamable HTTP, falling back to legacy SSE)"
+                },
+                {
+                  "long": "--header",
+                  "short": "-H",
+                  "valueType": "file",
+                  "valueName": "key:value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Add an HTTP header in key:value format. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--transport",
+                  "valueType": "string",
+                  "valueName": "transport",
+                  "description": "Check the transport the target uses (choices: \"http\", \"stdio\")"
+                },
+                {
+                  "long": "--command",
+                  "valueType": "string",
+                  "valueName": "command",
+                  "description": "Start a local MCP server and talk to it over stdio. Needs --allow-stdio. Or pass the command and its arguments after --"
+                },
+                {
+                  "long": "--command-env",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for the --command server. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--allow-stdio",
+                  "description": "Allow starting a local process for a stdio server"
+                },
+                {
+                  "long": "--insecure",
+                  "short": "-k",
+                  "description": "Disable TLS certificate verification for HTTP servers"
+                },
+                {
+                  "long": "--timeout-request",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Time limit for each MCP operation in ms (default: 60000, 0 for none)"
+                },
+                {
+                  "long": "--protocol-version",
+                  "valueType": "string",
+                  "valueName": "version",
+                  "description": "Protocol version negotiation (default: auto) (choices: \"auto\", \"legacy\", \"2026-07-28\")"
+                },
+                {
+                  "long": "--environment",
+                  "short": "-e",
+                  "valueType": "file",
+                  "valueName": "path",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Resolve {{variables}} from a local environment file"
+                },
+                {
+                  "long": "--env-var",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for {{variable}} resolution. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--login",
+                  "description": "When an HTTP server needs an OAuth sign-in, sign in without asking (opens a browser)"
+                },
+                {
+                  "long": "--no-login",
+                  "description": "Never ask to sign in; exit 3 when an HTTP server needs one"
+                },
+                {
+                  "long": "--help",
+                  "short": "-h",
+                  "description": "display help for command"
+                }
+              ]
+            },
+            {
+              "name": "read",
+              "aliases": [],
+              "description": "Read one file of a skill and print it only if it matches the skill's entry (skills/get, then resources/read)",
+              "positionals": [
+                {
+                  "name": "skill",
+                  "valueType": "string"
+                },
+                {
+                  "name": "file",
+                  "valueType": "file"
+                }
+              ],
+              "flags": [
+                {
+                  "long": "--json",
+                  "description": "Print { skill, uri, path, status, ... } with the verified text or base64 blob (unverifiedText or unverifiedBlob for a file that failed)"
+                },
+                {
+                  "long": "--debug",
+                  "description": "Print each @postman/runtime event, and the MCP client's debug messages, to stderr"
+                },
+                {
+                  "long": "--request",
+                  "valueType": "file",
+                  "valueName": "path|id",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Reuse a saved local-mode MCP request ($kind: mcp-request): a .request.yaml path, or the id of an MCP request in postman/collections/"
+                },
+                {
+                  "long": "--url",
+                  "valueType": "string",
+                  "valueName": "url",
+                  "description": "Connect to a remote MCP server over HTTP (streamable HTTP, falling back to legacy SSE)"
+                },
+                {
+                  "long": "--header",
+                  "short": "-H",
+                  "valueType": "file",
+                  "valueName": "key:value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Add an HTTP header in key:value format. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--transport",
+                  "valueType": "string",
+                  "valueName": "transport",
+                  "description": "Check the transport the target uses (choices: \"http\", \"stdio\")"
+                },
+                {
+                  "long": "--command",
+                  "valueType": "string",
+                  "valueName": "command",
+                  "description": "Start a local MCP server and talk to it over stdio. Needs --allow-stdio. Or pass the command and its arguments after --"
+                },
+                {
+                  "long": "--command-env",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for the --command server. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--allow-stdio",
+                  "description": "Allow starting a local process for a stdio server"
+                },
+                {
+                  "long": "--insecure",
+                  "short": "-k",
+                  "description": "Disable TLS certificate verification for HTTP servers"
+                },
+                {
+                  "long": "--timeout-request",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Time limit for each MCP operation in ms (default: 60000, 0 for none)"
+                },
+                {
+                  "long": "--protocol-version",
+                  "valueType": "string",
+                  "valueName": "version",
+                  "description": "Protocol version negotiation (default: auto) (choices: \"auto\", \"legacy\", \"2026-07-28\")"
+                },
+                {
+                  "long": "--environment",
+                  "short": "-e",
+                  "valueType": "file",
+                  "valueName": "path",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Resolve {{variables}} from a local environment file"
+                },
+                {
+                  "long": "--env-var",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for {{variable}} resolution. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--login",
+                  "description": "When an HTTP server needs an OAuth sign-in, sign in without asking (opens a browser)"
+                },
+                {
+                  "long": "--no-login",
+                  "description": "Never ask to sign in; exit 3 when an HTTP server needs one"
+                },
+                {
+                  "long": "--help",
+                  "short": "-h",
+                  "description": "display help for command"
+                }
+              ]
+            },
+            {
+              "name": "verify",
+              "aliases": [],
+              "description": "Read every file of a skill and check each against its entry; prints a report, never the content (skills/get, then resources/read per file)",
+              "positionals": [
+                {
+                  "name": "skill",
+                  "valueType": "string"
+                }
+              ],
+              "flags": [
+                {
+                  "long": "--json",
+                  "description": "Print { skill, name, status, problems, files } as JSON"
+                },
+                {
+                  "long": "--debug",
+                  "description": "Print each @postman/runtime event, and the MCP client's debug messages, to stderr"
+                },
+                {
+                  "long": "--request",
+                  "valueType": "file",
+                  "valueName": "path|id",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Reuse a saved local-mode MCP request ($kind: mcp-request): a .request.yaml path, or the id of an MCP request in postman/collections/"
+                },
+                {
+                  "long": "--url",
+                  "valueType": "string",
+                  "valueName": "url",
+                  "description": "Connect to a remote MCP server over HTTP (streamable HTTP, falling back to legacy SSE)"
+                },
+                {
+                  "long": "--header",
+                  "short": "-H",
+                  "valueType": "file",
+                  "valueName": "key:value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Add an HTTP header in key:value format. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--transport",
+                  "valueType": "string",
+                  "valueName": "transport",
+                  "description": "Check the transport the target uses (choices: \"http\", \"stdio\")"
+                },
+                {
+                  "long": "--command",
+                  "valueType": "string",
+                  "valueName": "command",
+                  "description": "Start a local MCP server and talk to it over stdio. Needs --allow-stdio. Or pass the command and its arguments after --"
+                },
+                {
+                  "long": "--command-env",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for the --command server. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--allow-stdio",
+                  "description": "Allow starting a local process for a stdio server"
+                },
+                {
+                  "long": "--insecure",
+                  "short": "-k",
+                  "description": "Disable TLS certificate verification for HTTP servers"
+                },
+                {
+                  "long": "--timeout-request",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Time limit for each MCP operation in ms (default: 60000, 0 for none)"
+                },
+                {
+                  "long": "--protocol-version",
+                  "valueType": "string",
+                  "valueName": "version",
+                  "description": "Protocol version negotiation (default: auto) (choices: \"auto\", \"legacy\", \"2026-07-28\")"
+                },
+                {
+                  "long": "--environment",
+                  "short": "-e",
+                  "valueType": "file",
+                  "valueName": "path",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Resolve {{variables}} from a local environment file"
+                },
+                {
+                  "long": "--env-var",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for {{variable}} resolution. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--login",
+                  "description": "When an HTTP server needs an OAuth sign-in, sign in without asking (opens a browser)"
+                },
+                {
+                  "long": "--no-login",
+                  "description": "Never ask to sign in; exit 3 when an HTTP server needs one"
+                },
+                {
+                  "long": "--help",
+                  "short": "-h",
+                  "description": "display help for command"
+                }
+              ]
+            },
+            {
+              "name": "dir",
+              "aliases": [],
+              "description": "List a directory of a skill as the server sees it now, marking files its entry does not list (skills/get, then resources/directory/read). Reads no files",
+              "positionals": [
+                {
+                  "name": "skill",
+                  "valueType": "string"
+                },
+                {
+                  "name": "path",
+                  "valueType": "file"
+                }
+              ],
+              "flags": [
+                {
+                  "long": "--json",
+                  "description": "Print { skill, directory, resources, unlisted } as JSON"
                 },
                 {
                   "long": "--debug",
@@ -12199,46 +12985,6 @@
               "valueType": "string",
               "valueName": "seconds",
               "description": "Seconds to wait for a graceful shutdown before force-killing the simulation (default 15)"
-            },
-            {
-              "long": "--json",
-              "description": "Print the result as machine-readable data"
-            },
-            {
-              "long": "--help",
-              "short": "-h",
-              "description": "display help for command"
-            }
-          ]
-        },
-        {
-          "name": "push",
-          "aliases": [],
-          "description": "Upload a simulation from your repository to Postman cloud (creates it the first time, updates it after). Its member mocks are pushed too.",
-          "positionals": [
-            {
-              "name": "simPath",
-              "valueType": "string"
-            }
-          ],
-          "flags": [
-            {
-              "long": "--workspace",
-              "short": "-w",
-              "valueType": "string",
-              "valueName": "id",
-              "description": "Postman cloud workspace to upload to, by id (defaults to the workspace already linked to this project)"
-            },
-            {
-              "long": "--api-key",
-              "valueType": "file",
-              "valueName": "key",
-              "patterns": [
-                "*.pem",
-                "*.crt",
-                "*.key"
-              ],
-              "description": "Postman API key (defaults to your `postman login` session)"
             },
             {
               "long": "--json",
