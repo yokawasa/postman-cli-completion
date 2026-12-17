@@ -1,6 +1,6 @@
 {
-  "postmanCliVersion": "1.99.0",
-  "introspectedAt": "2026-12-14T13:29:56Z",
+  "postmanCliVersion": "1.102.0",
+  "introspectedAt": "2026-12-17T05:25:22Z",
   "global": {
     "flags": [
       {
@@ -8441,6 +8441,12 @@
                   "description": "Print machine-readable plugin status."
                 },
                 {
+                  "long": "--timeout",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Timeout in milliseconds for each latest-version lookup. (default: \"5000\")"
+                },
+                {
                   "long": "--help",
                   "short": "-h",
                   "description": "display help for command"
@@ -9732,6 +9738,71 @@
       ]
     },
     {
+      "name": "credits",
+      "description": "View Postman Credit Units and create payment links",
+      "flags": [
+        {
+          "long": "--help",
+          "short": "-h",
+          "description": "display help for command"
+        }
+      ],
+      "subcommands": [
+        {
+          "name": "balance",
+          "aliases": [],
+          "description": "Show the remaining, used, and total Postman Credit Units for the current team.",
+          "positionals": [],
+          "flags": [
+            {
+              "long": "--json",
+              "description": "Output JSON"
+            },
+            {
+              "long": "--timeout",
+              "valueType": "string",
+              "valueName": "seconds",
+              "description": "Timeout for the Billing request in seconds (default: \"30\")"
+            },
+            {
+              "long": "--help",
+              "short": "-h",
+              "description": "display help for command"
+            }
+          ]
+        },
+        {
+          "name": "initiate-topup",
+          "aliases": [],
+          "description": "Create a checkout link for a Postman Credit Units top-up.",
+          "positionals": [],
+          "flags": [
+            {
+              "long": "--quantity",
+              "valueType": "string",
+              "valueName": "credits",
+              "description": "Prefill the number of credits on the checkout page (1 to 500000)"
+            },
+            {
+              "long": "--json",
+              "description": "Output JSON"
+            },
+            {
+              "long": "--timeout",
+              "valueType": "string",
+              "valueName": "seconds",
+              "description": "Timeout for the Billing request in seconds (default: \"30\")"
+            },
+            {
+              "long": "--help",
+              "short": "-h",
+              "description": "display help for command"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "dependency",
       "description": "Manage workspace dependencies reused from other workspaces",
       "flags": [
@@ -9969,7 +10040,7 @@
         {
           "name": "inspect",
           "aliases": [],
-          "description": "Show what an MCP server reports at initialize: capabilities and counts of tools, resources, resource templates, prompts, event types and skills (initialize, then every */list)",
+          "description": "Show what an MCP server reports at initialize: capabilities and counts of tools, resources, resource templates, prompts, event types and skills, and whether it supports tasks (initialize, then every */list)",
           "positionals": [],
           "flags": [
             {
@@ -10248,6 +10319,22 @@
                     "*.key"
                   ],
                   "description": "One tool argument, typed by the tool's inputSchema (a number, boolean, JSON object or array, or a string). Repeatable; a repeated key keeps the last value. Not with --args (default: [])"
+                },
+                {
+                  "long": "--no-wait",
+                  "description": "When the server runs the call as a task, print the task at once instead of following it; follow it later with postman mcp tasks watch"
+                },
+                {
+                  "long": "--task-input",
+                  "valueType": "string",
+                  "valueName": "json|@file|-",
+                  "description": "Answers to the inputs a task asks for, keyed as the server keys them in inputRequests, each the form's fields or \"decline\": a JSON object, @path to a JSON file, or - for stdin"
+                },
+                {
+                  "long": "--timeout",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Stop following a task after this many ms (default: until the task ends)"
                 },
                 {
                   "long": "--json",
@@ -11921,6 +12008,411 @@
                 {
                   "long": "--json",
                   "description": "Print one JSON object per line as events arrive, ending with a summary"
+                },
+                {
+                  "long": "--debug",
+                  "description": "Print each @postman/runtime event, and the MCP client's debug messages, to stderr"
+                },
+                {
+                  "long": "--request",
+                  "valueType": "file",
+                  "valueName": "path|id",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Reuse a saved local-mode MCP request ($kind: mcp-request): a .request.yaml path, or the id of an MCP request in postman/collections/"
+                },
+                {
+                  "long": "--url",
+                  "valueType": "string",
+                  "valueName": "url",
+                  "description": "Connect to a remote MCP server over HTTP (streamable HTTP, falling back to legacy SSE)"
+                },
+                {
+                  "long": "--header",
+                  "short": "-H",
+                  "valueType": "file",
+                  "valueName": "key:value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Add an HTTP header in key:value format. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--transport",
+                  "valueType": "string",
+                  "valueName": "transport",
+                  "description": "Check the transport the target uses (choices: \"http\", \"stdio\")"
+                },
+                {
+                  "long": "--command",
+                  "valueType": "string",
+                  "valueName": "command",
+                  "description": "Start a local MCP server and talk to it over stdio. Needs --allow-stdio. Or pass the command and its arguments after --"
+                },
+                {
+                  "long": "--command-env",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for the --command server. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--allow-stdio",
+                  "description": "Allow starting a local process for a stdio server"
+                },
+                {
+                  "long": "--insecure",
+                  "short": "-k",
+                  "description": "Disable TLS certificate verification for HTTP servers"
+                },
+                {
+                  "long": "--timeout-request",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Time limit for each MCP operation in ms (default: 60000, 0 for none)"
+                },
+                {
+                  "long": "--protocol-version",
+                  "valueType": "string",
+                  "valueName": "version",
+                  "description": "Protocol version negotiation (default: auto) (choices: \"auto\", \"legacy\", \"2026-07-28\")"
+                },
+                {
+                  "long": "--environment",
+                  "short": "-e",
+                  "valueType": "file",
+                  "valueName": "path",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Resolve {{variables}} from a local environment file"
+                },
+                {
+                  "long": "--env-var",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for {{variable}} resolution. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--login",
+                  "description": "When an HTTP server needs an OAuth sign-in, sign in without asking (opens a browser)"
+                },
+                {
+                  "long": "--no-login",
+                  "description": "Never ask to sign in; exit 3 when an HTTP server needs one"
+                },
+                {
+                  "long": "--help",
+                  "short": "-h",
+                  "description": "display help for command"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "tasks",
+          "aliases": [],
+          "description": "Get, follow and cancel the tasks an MCP server runs (Tasks extension, 2026-07-28)",
+          "positionals": [],
+          "flags": [
+            {
+              "long": "--help",
+              "short": "-h",
+              "description": "display help for command"
+            }
+          ],
+          "subcommands": [
+            {
+              "name": "get",
+              "aliases": [],
+              "description": "Print one task's current state (tasks/get)",
+              "positionals": [
+                {
+                  "name": "taskId",
+                  "valueType": "string"
+                }
+              ],
+              "flags": [
+                {
+                  "long": "--json",
+                  "description": "Print the task as tasks/get returned it"
+                },
+                {
+                  "long": "--debug",
+                  "description": "Print each @postman/runtime event, and the MCP client's debug messages, to stderr"
+                },
+                {
+                  "long": "--request",
+                  "valueType": "file",
+                  "valueName": "path|id",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Reuse a saved local-mode MCP request ($kind: mcp-request): a .request.yaml path, or the id of an MCP request in postman/collections/"
+                },
+                {
+                  "long": "--url",
+                  "valueType": "string",
+                  "valueName": "url",
+                  "description": "Connect to a remote MCP server over HTTP (streamable HTTP, falling back to legacy SSE)"
+                },
+                {
+                  "long": "--header",
+                  "short": "-H",
+                  "valueType": "file",
+                  "valueName": "key:value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Add an HTTP header in key:value format. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--transport",
+                  "valueType": "string",
+                  "valueName": "transport",
+                  "description": "Check the transport the target uses (choices: \"http\", \"stdio\")"
+                },
+                {
+                  "long": "--command",
+                  "valueType": "string",
+                  "valueName": "command",
+                  "description": "Start a local MCP server and talk to it over stdio. Needs --allow-stdio. Or pass the command and its arguments after --"
+                },
+                {
+                  "long": "--command-env",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for the --command server. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--allow-stdio",
+                  "description": "Allow starting a local process for a stdio server"
+                },
+                {
+                  "long": "--insecure",
+                  "short": "-k",
+                  "description": "Disable TLS certificate verification for HTTP servers"
+                },
+                {
+                  "long": "--timeout-request",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Time limit for each MCP operation in ms (default: 60000, 0 for none)"
+                },
+                {
+                  "long": "--protocol-version",
+                  "valueType": "string",
+                  "valueName": "version",
+                  "description": "Protocol version negotiation (default: auto) (choices: \"auto\", \"legacy\", \"2026-07-28\")"
+                },
+                {
+                  "long": "--environment",
+                  "short": "-e",
+                  "valueType": "file",
+                  "valueName": "path",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Resolve {{variables}} from a local environment file"
+                },
+                {
+                  "long": "--env-var",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for {{variable}} resolution. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--login",
+                  "description": "When an HTTP server needs an OAuth sign-in, sign in without asking (opens a browser)"
+                },
+                {
+                  "long": "--no-login",
+                  "description": "Never ask to sign in; exit 3 when an HTTP server needs one"
+                },
+                {
+                  "long": "--help",
+                  "short": "-h",
+                  "description": "display help for command"
+                }
+              ]
+            },
+            {
+              "name": "watch",
+              "aliases": [],
+              "description": "Follow a task until it ends and print its result (tasks/get until done)",
+              "positionals": [
+                {
+                  "name": "taskId",
+                  "valueType": "string"
+                }
+              ],
+              "flags": [
+                {
+                  "long": "--task-input",
+                  "valueType": "string",
+                  "valueName": "json|@file|-",
+                  "description": "Answers to the inputs the task asks for, keyed as the server keys them in inputRequests, each the form's fields or \"decline\": a JSON object, @path to a JSON file, or - for stdin"
+                },
+                {
+                  "long": "--timeout",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Stop following after this many ms (default: until the task ends)"
+                },
+                {
+                  "long": "--json",
+                  "description": "Print the result as tools call --json does, with the task under \"task\""
+                },
+                {
+                  "long": "--debug",
+                  "description": "Print each @postman/runtime event, and the MCP client's debug messages, to stderr"
+                },
+                {
+                  "long": "--request",
+                  "valueType": "file",
+                  "valueName": "path|id",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Reuse a saved local-mode MCP request ($kind: mcp-request): a .request.yaml path, or the id of an MCP request in postman/collections/"
+                },
+                {
+                  "long": "--url",
+                  "valueType": "string",
+                  "valueName": "url",
+                  "description": "Connect to a remote MCP server over HTTP (streamable HTTP, falling back to legacy SSE)"
+                },
+                {
+                  "long": "--header",
+                  "short": "-H",
+                  "valueType": "file",
+                  "valueName": "key:value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Add an HTTP header in key:value format. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--transport",
+                  "valueType": "string",
+                  "valueName": "transport",
+                  "description": "Check the transport the target uses (choices: \"http\", \"stdio\")"
+                },
+                {
+                  "long": "--command",
+                  "valueType": "string",
+                  "valueName": "command",
+                  "description": "Start a local MCP server and talk to it over stdio. Needs --allow-stdio. Or pass the command and its arguments after --"
+                },
+                {
+                  "long": "--command-env",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for the --command server. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--allow-stdio",
+                  "description": "Allow starting a local process for a stdio server"
+                },
+                {
+                  "long": "--insecure",
+                  "short": "-k",
+                  "description": "Disable TLS certificate verification for HTTP servers"
+                },
+                {
+                  "long": "--timeout-request",
+                  "valueType": "number",
+                  "valueName": "ms",
+                  "description": "Time limit for each MCP operation in ms (default: 60000, 0 for none)"
+                },
+                {
+                  "long": "--protocol-version",
+                  "valueType": "string",
+                  "valueName": "version",
+                  "description": "Protocol version negotiation (default: auto) (choices: \"auto\", \"legacy\", \"2026-07-28\")"
+                },
+                {
+                  "long": "--environment",
+                  "short": "-e",
+                  "valueType": "file",
+                  "valueName": "path",
+                  "patterns": [
+                    "*.json"
+                  ],
+                  "description": "Resolve {{variables}} from a local environment file"
+                },
+                {
+                  "long": "--env-var",
+                  "valueType": "file",
+                  "valueName": "key=value",
+                  "patterns": [
+                    "*.pem",
+                    "*.crt",
+                    "*.key"
+                  ],
+                  "description": "Set an environment variable for {{variable}} resolution. Repeatable. (default: [])"
+                },
+                {
+                  "long": "--login",
+                  "description": "When an HTTP server needs an OAuth sign-in, sign in without asking (opens a browser)"
+                },
+                {
+                  "long": "--no-login",
+                  "description": "Never ask to sign in; exit 3 when an HTTP server needs one"
+                },
+                {
+                  "long": "--help",
+                  "short": "-h",
+                  "description": "display help for command"
+                }
+              ]
+            },
+            {
+              "name": "cancel",
+              "aliases": [],
+              "description": "Ask the server to cancel a task, then print its state (tasks/cancel)",
+              "positionals": [
+                {
+                  "name": "taskId",
+                  "valueType": "string"
+                }
+              ],
+              "flags": [
+                {
+                  "long": "--json",
+                  "description": "Print the task as tasks/get returned it after the cancel request"
                 },
                 {
                   "long": "--debug",
